@@ -1,6 +1,6 @@
 from pydantic import Field
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError, ResourceNotFoundError
 
 mcp = MCPServer("DocumentMCP", log_level="ERROR", version="0.1.0")
 
@@ -40,8 +40,23 @@ def edit_document(
     docs[doc_id] = docs[doc_id].replace(old_str, new_str)
     return f"Document {doc_id} updated."
 
-# TODO: Write a resource to return all doc id's
-# TODO: Write a resource to return the contents of a particular doc
+@mcp.resource(
+    "docs://documents",
+    mime_type="application/json"
+)
+def list_docs() -> list[str]:
+    return list(docs.keys())
+
+@mcp.resource(
+    "docs://documents/{doc_id}",
+    mime_type="text/plain"
+)
+def fetch_doc(doc_id:str) -> str:
+    if doc_id not in docs:
+        raise ResourceNotFoundError(f"Doc with id {doc_id} not found")
+    return docs[doc_id]
+
+
 # TODO: Write a prompt to rewrite a doc in markdown format
 # TODO: Write a prompt to summarize a doc
 
