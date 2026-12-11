@@ -81,7 +81,27 @@ Use the 'edit_document' tool to edit the document. After the document has been e
         base.UserMessage(prompt)
     ]
     
-# TODO: Write a prompt to summarize a doc
+@mcp.prompt(
+    name="summarize",
+    description="Summarizes the content of the document."
+)
+def summarize_document(
+    doc_id: str = Field(description="Id of the document to summarize")
+) -> list[base.Message]:
+    prompt = f"""
+Your goal is to summarize a document.
+
+The id of the document you need to summarize is:
+<document_id>
+{doc_id}
+</document_id>
+
+Use the 'read_doc_contents' tool to read the document's contents.
+Then write a concise summary that captures its main points, key findings, and any important conclusions or action items.
+Use markdown formatting (headers, bullet points, tables) where it helps readability.
+Respond only with the final summary. Don't explain your process.
+"""
+    return [base.UserMessage(prompt)]
 
 
 if __name__ == "__main__":
